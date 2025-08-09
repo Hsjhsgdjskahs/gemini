@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>جزئیات محصول | Silver Bayani</title>
+  <link rel="stylesheet" href="styles/product.css" />
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+</head>
+<body>
+  <main class="container">
+    <div class="image-section">
+      <img id="productImage" src="" alt="عکس محصول" />
+    </div>
+    <div class="details-section">
+      <h1 id="productTitle">نام محصول</h1>
+      <p id="productDescription">توضیحات محصول</p>
+      <p id="productCategory" class="category"></p>
+      <p id="productPrice" class="price"></p>
+      <button id="addToCartBtn">افزودن به سبد خرید</button>
+    </div>
+  </main>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDOtOntPLh5CKMtPJfYAczLH8dAH3xaub8",
+      authDomain: "silverbayani-9fe6a.firebaseapp.com",
+      databaseURL: "https://silverbayani-9fe6a-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "silverbayani-9fe6a",
+      storageBucket: "silverbayani-9fe6a.appspot.com",
+      messagingSenderId: "331220894310",
+      appId: "1:331220894310:web:7003e85b6a903f2e4f63a7"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get("id");
+
+    const titleEl = document.getElementById("productTitle");
+    const descEl = document.getElementById("productDescription");
+    const priceEl = document.getElementById("productPrice");
+    const imgEl = document.getElementById("productImage");
+    const catEl = document.getElementById("productCategory");
+    const btnAdd = document.getElementById("addToCartBtn");
+
+    db.ref("products/" + productId).once("value").then(snapshot => {
+      const product = snapshot.val();
+      titleEl.textContent = product.title;
+      descEl.textContent = product.description;
+      priceEl.textContent = product.price + " تومان";
+      catEl.textContent = "دسته‌بندی: " + product.category;
+      imgEl.src = product.image;
+    });
+
+    btnAdd.addEventListener("click", () => {
+      alert("محصول به سبد خرید اضافه شد!");
+      // اضافه‌کردن به سبد خرید واقعی بعداً
+    });
+  </script>
+</body>
+</html>

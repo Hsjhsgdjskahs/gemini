@@ -1,0 +1,94 @@
+body {
+  margin: 0;
+  font-family: 'Vazirmatn', sans-serif;
+  background: #fdfdfd;
+  color: #222;
+}
+
+.hero {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: url('https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=1500&q=80') no-repeat center center/cover;
+  position: relative;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(12px);
+  padding: 3rem;
+  border-radius: 20px;
+  text-align: center;
+  max-width: 600px;
+  box-shadow: 0 4px 40px rgba(0, 0, 0, 0.15);
+}
+
+.logo {
+  width: 100px;
+  margin-bottom: 1.5rem;
+}
+
+h1 {
+  font-size: 2.5rem;
+  color: #111;
+  margin-bottom: 1rem;
+}
+
+p {
+  font-size: 1.2rem;
+  margin-bottom: 2rem;
+}
+
+.buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn, .btn-whatsapp {
+  background: #d4af37;
+  color: #fff;
+  padding: 0.75rem 1.5rem;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.btn-whatsapp {
+  background: #25d366;
+}
+
+.btn:hover, .btn-whatsapp:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+.footer {
+  text-align: center;
+  padding: 2rem 1rem;
+  background: #f5f5f5;
+  font-size: 0.95rem;
+  color: #555;
+}
+
+.social a {
+  margin: 0 1rem;
+  color: #222;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.text-gold {
+  color: #bfa76f;
+}
+
+.bg-gold {
+  background-color: #bfa76f;
+}
+
+.shadow {
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>پنل مدیریت | Silver Bayani</title>
+  <link rel="stylesheet" href="styles/dashboard.css" />
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+</head>
+<body>
+  <header>
+    <h1>پنل مدیریت Silver Bayani</h1>
+    <a href="add.html" class="add-btn">افزودن محصول جدید</a>
+  </header>
+
+  <main class="container">
+    <section class="summary">
+      <h2>خلاصه فروش</h2>
+      <p>تعداد محصولات: <span id="totalProducts">0</span></p>
+      <p>تعداد سفارش‌ها: <span id="totalOrders">0</span></p>
+    </section>
+
+    <section class="product-list">
+      <h2>لیست محصولات</h2>
+      <div id="productsContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDOtOntPLh5CKMtPJfYAczLH8dAH3xaub8",
+      authDomain: "silverbayani-9fe6a.firebaseapp.com",
+      databaseURL: "https://silverbayani-9fe6a-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "silverbayani-9fe6a",
+      storageBucket: "silverbayani-9fe6a.appspot.com",
+      messagingSenderId: "331220894310",
+      appId: "1:331220894310:web:7003e85b6a903f2e4f63a7"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const container = document.getElementById("productsContainer");
+    const totalProducts = document.getElementById("totalProducts");
+    const totalOrders = document.getElementById("totalOrders");
+
+    db.ref("products").once("value").then(snapshot => {
+      const data = snapshot.val();
+      let count = 0;
+      for (let id in data) {
+        count++;
+        const product = data[id];
+        const card = document.createElement("div");
+        card.className = "product-card";
+        card.innerHTML = `
+          <img src="${product.image}" alt="عکس محصول" />
+          <div class="info">
+            <h3>${product.title}</h3>
+            <p>${product.price} تومان</p>
+            <p>دسته: ${product.category}</p>
+            <button onclick="editProduct('${id}')">ویرایش</button>
+            <button onclick="deleteProduct('${id}')">حذف</button>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+      totalProducts.textContent = count;
+    });
+
+    db.ref("orders").once("value").then(snapshot => {
+      const orders = snapshot.val();
+      const count = orders ? Object.keys(orders).length : 0;
+      totalOrders.textContent = count;
+    });
+
+    function deleteProduct(id) {
+      if (confirm("آیا از حذف این محصول مطمئن هستید؟")) {
+        db.ref("products/" + id).remove().then(() => {
+          alert("محصول حذف شد!");
+          location.reload();
+        });
+      }
+    }
+
+    function editProduct(id) {
+      window.location.href = "edit.html?id=" + id;
+    }
+  </script>
+</body>
+</html>

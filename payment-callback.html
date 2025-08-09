@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body>
+  <p>در حال بررسی پرداخت...</p>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js";
+    import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDOtOntPLh5CKMtPJfYAczLH8dAH3xaub8",
+      authDomain: "silverbayani-9fe6a.firebaseapp.com",
+      databaseURL: "https://silverbayani-9fe6a-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "silverbayani-9fe6a",
+      storageBucket: "silverbayani-9fe6a.appspot.com",
+      messagingSenderId: "331220894310",
+      appId: "1:331220894310:web:7003e85b6a903f2e4f63a7"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    (async function(){
+      const params = new URLSearchParams(location.search);
+      const status = params.get('Status');
+      const authority = params.get('Authority');
+      const orderId = params.get('orderId');
+
+      if (!orderId) {
+        alert('شناسه سفارش موجود نیست');
+        location.href = '/failed.html';
+        return;
+      }
+
+      // خواندن سفارش از Firebase
+      const snap = await get(ref(db, 'orders/' + orderId));
+      if (!snap.exists()) {
+        alert('سفارش پیدا نشد');
+        location.href = '/failed.html';
+        return;
+      }
+      const order = snap.val();
+      const amount = order.total; // ریال
+
+      if (status === 'OK') {
+        // تایید پرداخت در سرورلس
+        const resp = await fetch('/api/verify-payment', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ Authority: authority, Amount: amount })
+        });
+        const data = await resp.json();
+        if (data && (data.Status === 100 || data.status === 100)) {
+          // موفق
+          await update(ref(db, 'orders/' + orderId), { status: 'paid', refId: data.RefID || data.RefId || data.Ref || null, paidAt: new Date().toISOString() });
+          location.href = '/success.html?ref=' + (data.RefID || data.RefId || '');
+        } else {
+          // ناموفق
+          await update(ref(db, 'orders/' + orderId), { status: 'failed_verify', zp_response: data });
+          location.href = '/failed.html';
+        }
+      } else {
+        // کاربر انصراف یا خطا
+        await update(ref(db, 'orders/' + orderId), { status: 'cancelled' });
+        location.href = '/failed.html';
+      }
+    })();
+  </script>
+</body>
+</html>

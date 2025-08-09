@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ویرایش محصول | Silver Bayani</title>
+  <link rel="stylesheet" href="styles/form.css" />
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+</head>
+<body>
+  <div class="form-container">
+    <h1>ویرایش محصول</h1>
+    <form id="editForm">
+      <input type="text" id="title" placeholder="نام محصول" required />
+      <input type="text" id="price" placeholder="قیمت (تومان)" required />
+      <input type="text" id="category" placeholder="دسته‌بندی (مثلاً انگشتر)" required />
+      <input type="text" id="image" placeholder="لینک عکس محصول" required />
+      <textarea id="description" placeholder="توضیحات محصول" rows="4"></textarea>
+      <button type="submit">ذخیره تغییرات</button>
+    </form>
+    <a href="dashboard.html" class="back">بازگشت به پنل</a>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDOtOntPLh5CKMtPJfYAczLH8dAH3xaub8",
+      authDomain: "silverbayani-9fe6a.firebaseapp.com",
+      databaseURL: "https://silverbayani-9fe6a-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "silverbayani-9fe6a",
+      storageBucket: "silverbayani-9fe6a.appspot.com",
+      messagingSenderId: "331220894310",
+      appId: "1:331220894310:web:7003e85b6a903f2e4f63a7"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const productId = urlParams.get("id");
+
+    const titleInput = document.getElementById("title");
+    const priceInput = document.getElementById("price");
+    const categoryInput = document.getElementById("category");
+    const imageInput = document.getElementById("image");
+    const descInput = document.getElementById("description");
+
+    db.ref("products/" + productId).once("value").then(snapshot => {
+      const data = snapshot.val();
+      titleInput.value = data.title;
+      priceInput.value = data.price;
+      categoryInput.value = data.category;
+      imageInput.value = data.image;
+      descInput.value = data.description;
+    });
+
+    document.getElementById("editForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      db.ref("products/" + productId).update({
+        title: titleInput.value,
+        price: priceInput.value,
+        category: categoryInput.value,
+        image: imageInput.value,
+        description: descInput.value
+      }).then(() => {
+        alert("محصول با موفقیت به‌روزرسانی شد!");
+        window.location.href = "dashboard.html";
+      });
+    });
+  </script>
+</body>
+</html>

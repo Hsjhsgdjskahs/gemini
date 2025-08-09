@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>محصولات | Silver Bayani</title>
+  <link rel="stylesheet" href="styles/products.css" />
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+</head>
+<body>
+  <header>
+    <h1>محصولات لوکس نقره</h1>
+    <input type="text" id="searchInput" placeholder="جستجوی محصول..." />
+    <select id="categoryFilter">
+      <option value="all">همه دسته‌ها</option>
+      <option value="انگشتر">انگشتر</option>
+      <option value="گردنبند">گردنبند</option>
+      <option value="دستبند">دستبند</option>
+    </select>
+    <select id="sortBy">
+      <option value="newest">جدیدترین</option>
+      <option value="lowToHigh">ارزان‌ترین</option>
+      <option value="highToLow">گران‌ترین</option>
+    </select>
+  </header>
+
+  <main id="productList" class="products-grid">
+    <!-- محصولات از Firebase بارگذاری می‌شن -->
+  </main>
+
+  <script>
+    // کانفیگ Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyDOtOntPLh5CKMtPJfYAczLH8dAH3xaub8",
+      authDomain: "silverbayani-9fe6a.firebaseapp.com",
+      databaseURL: "https://silverbayani-9fe6a-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "silverbayani-9fe6a",
+      storageBucket: "silverbayani-9fe6a.appspot.com",
+      messagingSenderId: "331220894310",
+      appId: "1:331220894310:web:7003e85b6a903f2e4f63a7"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const productList = document.getElementById("productList");
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const sortBy = document.getElementById("sortBy");
+
+    let allProducts = [];
+
+    function renderProducts(products) {
+      productList.innerHTML = "";
+      products.forEach(product => {
+        const card = document.createElement("div");
+        card.className = "product-card";
+        card.innerHTML = `
+          <img src="${product.image}" alt="${product.title}" />
+          <h3>${product.title}</h3>
+          <p>${product.price} تومان</p>
+          <button onclick="addToCart('${product.id}')">افزودن به سبد</button>
+        `;
+        productList.appendChild(card);
+      });
+    }
+
+    function applyFilters() {
+      let filtered = [...allProducts];
+
+      // جستجو
+      const searchTerm = searchInput.value.toLowerCase();
+      if (searchTerm) {
+        filtered = filtered.filter(p => p.title.toLowerCase().includes(searchTerm));
+      }
+
+      // دسته‌بندی
+      const cat = categoryFilter.value;
+      if (cat !== "all") {
+        filtered = filtered.filter(p => p.category === cat);
+      }
+
+      // مرتب‌سازی
+      const sort = sortBy.value;
+      if (sort === "lowToHigh") {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (sort === "highToLow") {
+        filtered.sort((a, b) => b.price - a.price);
+      } else if (sort === "newest") {
+        filtered.reverse();
+      }
+
+      renderProducts(filtered);
+    }
+
+    searchInput.addEventListener("input", applyFilters);
+    categoryFilter.addEventListener("change", applyFilters);
+    sortBy.addEventListener("change", applyFilters);
+
+    // بارگذاری اولیه محصولات
+    db.ref("products").on("value", snapshot => {
+      allProducts = [];
+      snapshot.forEach(child => {
+        allProducts.push({ id: child.key, ...child.val() });
+      });
+      applyFilters();
+    });
+
+    function addToCart(productId) {
+      alert("محصول به سبد خرید اضافه شد");
+      // در نسخه نهایی ذخیره در localStorage یا Firebase
+    }
+  </script>
+</body>
+</html>
